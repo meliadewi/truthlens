@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akses Diblokir</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #0f1117;
+    display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    color: #fff;
+    padding: 24px;
+  }
+  .card {
+    max-width: 480px; width: 100%;
+    background: #1a1d27;
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 16px;
+    padding: 40px 32px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(239,68,68,0.1);
+  }
+  .shield { font-size: 64px; margin-bottom: 16px; }
+  .badge {
+    display: inline-block;
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    color: #ef4444; text-transform: uppercase;
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    padding: 4px 12px; border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+  .domain {
+    font-size: 16px; color: #ef4444; font-weight: 700;
+    font-family: monospace;
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    padding: 8px 16px; border-radius: 8px;
+    margin: 12px 0;
+    display: inline-block;
+  }
+  .desc { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.7; margin: 16px 0; }
+  .info-row {
+    display: flex; gap: 8px; justify-content: center;
+    flex-wrap: wrap; margin-bottom: 24px;
+  }
+  .info-chip {
+    font-size: 11px; padding: 4px 10px; border-radius: 6px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.6);
+  }
+  .info-chip span { color: #fff; font-weight: 600; }
+  .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 11px 22px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all 0.2s;
+  }
+  .btn-back {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+  }
+  .btn-back:hover { background: rgba(255,255,255,0.14); }
+  .btn-unblock {
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.35);
+    color: #f87171;
+  }
+  .btn-unblock:hover { background: rgba(239,68,68,0.2); }
+  .footer-txt {
+    margin-top: 24px;
+    font-size: 10px; color: rgba(255,255,255,0.2);
+  }
+  .timeline {
+    margin: 20px 0;
+    text-align: left;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .timeline-title { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+  .tl-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .tl-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; }
+  .tl-dot.red { background: #ef4444; box-shadow: 0 0 6px #ef444480; }
+  .tl-dot.yellow { background: #f59e0b; }
+  .tl-dot.green { background: #22c55e; }
+  .tl-text { font-size: 11px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+  .tl-text strong { color: #fff; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="shield"></div>
+  <div class="badge">Akses Diblokir</div>
+  <h1>Ancaman Diblokir</h1>
+  <div class="domain" id="domain-txt">domain</div>
+
+  <div class="info-row">
+    <div class="info-chip">Kategori: <span id="cat-txt">—</span></div>
+    <div class="info-chip">Signature: <span id="sig-txt">—</span></div>
+    <div class="info-chip">Severity: <span style="color:#ef4444">HIGH</span></div>
+  </div>
+
+  <div class="timeline">
+    <div class="timeline-title">Tindakan IPS yang diambil</div>
+    <div class="tl-item">
+      <div class="tl-dot red"></div>
+      <div class="tl-text"><strong>Ancaman terdeteksi</strong> Signature matched pada request HTTP</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot yellow"></div>
+      <div class="tl-text"><strong>Tab ditutup otomatis</strong> Koneksi ke domain berbahaya dihentikan</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot green"></div>
+      <div class="tl-text"><strong>Domain diblokir</strong> Ditambahkan ke daftar hitam IPS</div>
+    </div>
+  </div>
+
+  <div class="desc">
+    Domain ini terdeteksi membawa ancaman keamanan tingkat <strong>HIGH</strong> dan telah diblokir secara otomatis oleh TruthLens IPS. Semua request ke domain ini akan diarahkan ke halaman ini.
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-back" id="btn-back"> Kembali</button>
+    <button class="btn btn-unblock" id="btn-unblock">Hapus Blokir</button>
+  </div>
+
+  <div class="footer-txt">TruthLens · NIDS/IPS Mode Aktif · <span id="blocked-time"></span></div>
+</div>
+
+<!-- EXTERNAL SCRIPT — no inline script allowed by MV3 CSP -->
+<script src="blocked.js"></script>
+</body>
+</html>

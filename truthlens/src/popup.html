@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>TruthLens</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0c12;--surface:#111520;--surface2:#161b28;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#4a5568;
+  --accent:#3b82f6;--accent2:#8b5cf6;
+  --green:#10b981;--red:#ef4444;--orange:#f59e0b;
+}
+body{width:380px;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:13px;overflow-x:hidden;overflow-y:auto}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--surface) 0%,#0f1523 100%);padding:13px 16px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:10px;position:relative}
+.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,0.4),transparent)}
+.logo-wrap{display:flex;align-items:center;gap:10px;flex:1}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 14px rgba(59,130,246,0.3);font-weight:800;font-size:11px;color:#fff;letter-spacing:0.3px}
+.logo-text{font-weight:800;font-size:17px;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo-tag{font-size:9px;color:var(--text3);letter-spacing:0.7px;text-transform:uppercase;margin-top:-1px}
+.mode-pill{display:flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:10px}
+.mode-dot{width:6px;height:6px;border-radius:50%}
+.mode-dot.ai{background:#10b981;box-shadow:0 0 6px #10b981}
+.mode-dot.offline{background:#f59e0b;box-shadow:0 0 6px #f59e0b}
+
+/* TABS */
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border)}
+.tab{flex:1;padding:10px 4px;text-align:center;font-size:11px;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;letter-spacing:0.3px}
+.tab.active{color:#60a5fa;border-bottom-color:#3b82f6;background:rgba(59,130,246,0.05)}
+.tab:hover:not(.active){color:var(--text2);background:rgba(255,255,255,0.03)}
+
+/* TAB CONTENT */
+.tab-pane{display:none;padding:0}
+.tab-pane.active{display:block}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 0}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.stat-num{font-weight:700;font-size:22px;line-height:1}
+.stat-lbl{font-size:10px;color:var(--text3);margin-top:3px}
+
+/* IDS/IPS TOGGLE */
+.mode-switch-section{padding:10px 14px 0}
+.mode-switch-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mode-switch-info{flex:1}
+.mode-switch-title{font-size:12px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:6px}
+.mode-switch-desc{font-size:10px;color:var(--text3);margin-top:2px;line-height:1.4}
+.mode-badge{font-size:9px;font-weight:700;letter-spacing:0.5px;padding:2px 6px;border-radius:4px}
+.mode-badge.ids{background:rgba(59,130,246,0.15);color:#60a5fa;border:1px solid rgba(59,130,246,0.25)}
+.mode-badge.ips{background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.25)}
+.toggle-wrap{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.toggle-lbl{font-size:10px;font-weight:700;letter-spacing:0.4px;width:26px;text-align:center}
+.toggle-lbl.ids-lbl{color:#60a5fa}
+.toggle-lbl.ips-lbl{color:#f87171}
+.tgl{position:relative;width:42px;height:22px;cursor:pointer;flex-shrink:0}
+.tgl input{opacity:0;width:0;height:0;position:absolute}
+.tgl-track{position:absolute;inset:0;background:rgba(59,130,246,0.25);border:1px solid rgba(59,130,246,0.4);border-radius:11px;transition:all 0.3s}
+.tgl input:checked~.tgl-track{background:rgba(239,68,68,0.25);border-color:rgba(239,68,68,0.5)}
+.tgl-thumb{position:absolute;top:2px;left:2px;width:16px;height:16px;background:#60a5fa;border-radius:50%;transition:all 0.3s;box-shadow:0 0 6px rgba(59,130,246,0.5)}
+.tgl input:checked~.tgl-thumb{left:22px;background:#f87171;box-shadow:0 0 6px rgba(239,68,68,0.5)}
+
+/* API KEY SECTION */
+.api-section{padding:10px 14px}
+.api-toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:border-color 0.2s}
+.api-toggle:hover{border-color:var(--border2)}
+.api-toggle-left{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2)}
+.api-toggle-arrow{font-size:10px;color:var(--text3);transition:transform 0.2s}
+.api-section.open .api-toggle-arrow{transform:rotate(180deg)}
+.api-body{display:none;padding-top:8px}
+.api-section.open .api-body{display:block}
+.api-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:12px;outline:none;transition:border-color 0.2s}
+.api-input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,0.1)}
+.api-input::placeholder{color:var(--text3)}
+.save-btn{width:100%;margin-top:8px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border:none;color:#fff;padding:9px;border-radius:8px;font-family:'Inter',sans-serif;font-weight:600;font-size:12px;cursor:pointer;transition:opacity 0.2s}
+.save-btn:hover{opacity:0.88}
+.saved-msg{color:#10b981;font-size:11px;margin-top:6px;text-align:center;display:none}
+.offline-tip{background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.18);border-radius:8px;padding:9px 12px;font-size:11px;color:#fbbf24;line-height:1.55;margin-top:8px}
+
+/* ANALYZE SECTION */
+.analyze-section{padding:10px 14px}
+.platform-detect{display:flex;align-items:center;gap:6px;padding:7px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;margin-bottom:10px;font-size:11px;color:var(--text2)}
+.platform-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.analyze-btn{width:100%;padding:13px;border:none;border-radius:11px;font-family:'Inter',sans-serif;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s;letter-spacing:0.2px}
+.analyze-btn-primary{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;box-shadow:0 4px 18px rgba(59,130,246,0.3)}
+.analyze-btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(59,130,246,0.4)}
+.analyze-btn-primary:active{transform:translateY(0)}
+.analyze-btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.analyze-btn-secondary{background:var(--surface);border:1px solid var(--border2);color:var(--text2);margin-top:7px}
+.analyze-btn-secondary:hover{background:var(--surface2);color:var(--text)}
+
+/* LOADING STATE */
+.loading-box{padding:20px 14px;text-align:center;display:none}
+.tl-spinner{width:36px;height:36px;border:2.5px solid var(--border);border-top-color:#3b82f6;border-radius:50%;animation:spin 0.75s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-title{font-weight:600;font-size:13px;margin-bottom:12px;color:var(--text)}
+.loading-steps{display:flex;flex-direction:column;gap:5px}
+.loading-step{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:7px;font-size:11px;color:var(--text3);transition:all 0.3s;border:1px solid transparent}
+.loading-step.active{background:rgba(59,130,246,0.08);color:#93c5fd;border-color:rgba(59,130,246,0.2)}
+.loading-step.done{color:var(--green)}
+.step-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+/* RESULT */
+.result-box{padding:0 14px 14px;display:none}
+.verdict-card{border-radius:11px;padding:13px;border:1px solid;margin-bottom:10px}
+.verdict-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.verdict-info{flex:1}
+.verdict-label{font-weight:700;font-size:15px;letter-spacing:0.3px}
+.verdict-conf{font-size:10px;color:var(--text2);margin-top:2px}
+.score-ring{text-align:center;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:6px 10px;min-width:52px}
+.score-big{font-weight:700;font-size:22px;line-height:1}
+.score-small{font-size:9px;color:var(--text3)}
+.bar-wrap{height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;margin-bottom:4px}
+.bar-fill{height:100%;border-radius:2px;transition:width 0.8s ease;width:0%}
+.bar-label{font-size:9px;color:var(--text3);text-align:right}
+
+.video-notice{padding:7px 10px;background:rgba(99,102,241,0.07);border:1px solid rgba(99,102,241,0.18);border-radius:7px;font-size:11px;color:#818cf8;margin-bottom:8px}
+.ambiguity-box{background:rgba(251,191,36,0.05);border:1px solid rgba(251,191,36,0.18);border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:11px;color:#fcd34d;line-height:1.55}
+.result-section{margin-bottom:7px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px 12px}
+.section-label{font-weight:600;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px}
+.summary-text{font-size:12px;color:var(--text2);line-height:1.6}
+.reason-item{font-size:12px;color:var(--text2);padding:3px 0 3px 10px;border-bottom:1px solid var(--border);line-height:1.5;position:relative}
+.reason-item:last-child{border:none}
+.reason-item::before{content:'';position:absolute;left:0;top:9px;width:4px;height:4px;background:var(--text3);border-radius:50%}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:5px}
+.tag-red{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.22);color:#fca5a5;border-radius:5px;padding:3px 8px;font-size:10px}
+.tag-web{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);color:#93c5fd;border-radius:5px;padding:3px 8px;font-size:10px}
+.badges-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.badge{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:10px;color:var(--text2)}
+.badge-mode{border-color:rgba(59,130,246,0.28);color:#93c5fd}
+.btn-reanalyze{width:100%;padding:9px;background:var(--surface);border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:'Inter',sans-serif;font-weight:600;font-size:11px;cursor:pointer;transition:all 0.2s}
+.btn-reanalyze:hover{background:var(--surface2);color:var(--text)}
+
+/* ERROR */
+.error-box{padding:20px 14px;text-align:center;display:none}
+.error-title{font-weight:600;font-size:14px;color:#fca5a5;margin-bottom:8px}
+.error-msg{font-size:11px;color:var(--text2);margin-bottom:14px;line-height:1.55}
+.btn-retry{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);color:#fca5a5;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:12px;font-family:'Inter',sans-serif;font-weight:600;transition:background 0.2s}
+.btn-retry:hover{background:rgba(239,68,68,0.15)}
+
+/* HISTORY */
+.history-wrap{padding:12px 14px}
+.history-controls{display:flex;gap:6px;margin-bottom:10px}
+.search-inp{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;font-family:'Inter',sans-serif}
+.search-inp:focus{border-color:var(--accent)}
+.search-inp::placeholder{color:var(--text3)}
+.filter-sel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);font-size:11px;outline:none;cursor:pointer;font-family:'Inter',sans-serif}
+.history-list{max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transparent}
+.history-list::-webkit-scrollbar{width:3px}
+.history-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:3px}
+.history-item{background:var(--surface);border-radius:8px;padding:10px 12px;border-left:3px solid;cursor:pointer;transition:background 0.15s}
+.history-item:hover{background:var(--surface2)}
+.hi-top{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.hi-verdict{font-weight:700;font-size:11px}
+.hi-score{margin-left:auto;font-weight:700;font-size:13px}
+.hi-title{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.hi-time{font-size:10px;color:var(--text3)}
+.history-empty{text-align:center;padding:30px;color:var(--text3);font-size:12px}
+.export-btn{width:100%;margin-top:10px;background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.2);color:#60a5fa;padding:9px;border-radius:8px;cursor:pointer;font-size:12px;font-family:'Inter',sans-serif;font-weight:600;transition:background 0.2s}
+.export-btn:hover{background:rgba(59,130,246,0.14)}
+.danger-btn{width:100%;margin-top:6px;background:rgba(239,68,68,0.05);border:1px solid rgba(239,68,68,0.14);color:#fca5a5;padding:9px;border-radius:8px;cursor:pointer;font-size:11px;font-family:'Inter',sans-serif;font-weight:600;transition:background 0.2s}
+.danger-btn:hover{background:rgba(239,68,68,0.11)}
+
+/* DASHBOARD */
+.dashboard-wrap{padding:12px 14px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:13px;margin-bottom:10px}
+.chart-title{font-weight:600;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px}
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:76px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.week-bar{width:100%;border-radius:4px 4px 0 0;min-height:2px;transition:height 0.6s ease}
+.bar-v{font-size:9px;color:var(--text3)}
+.bar-l{font-size:9px;color:var(--text3)}
+.verdict-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.vb-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 11px;display:flex;align-items:center;gap:8px}
+.vb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.vb-lbl{font-size:10px;color:var(--text2);flex:1}
+.vb-num{font-weight:700;font-size:15px}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.summary-row:last-child{border:none}
+.summary-lbl{color:var(--text2)}
+
+/* FOOTER */
+.footer{padding:8px 14px;border-top:1px solid var(--border);text-align:center;font-size:10px;color:var(--text3)}
+/* NIDS Styles */
+.nids-wrap{display:flex;flex-direction:column;gap:0}
+.nids-header{padding:12px 14px 8px;background:var(--surface);border-bottom:1px solid var(--border)}
+.nids-title-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.nids-title{font-weight:700;font-size:13px;color:var(--text1)}
+.nids-sub{font-size:10px;color:var(--text3);margin-top:2px}
+.nids-status-row{display:flex;align-items:center;gap:6px}
+.nids-dot{width:8px;height:8px;border-radius:50%;background:#6b7280;display:inline-block;transition:all 0.3s}
+.nids-dot.active{background:#22c55e;box-shadow:0 0 6px #22c55e80;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.nids-status-txt{font-size:11px;color:var(--text3);font-weight:500}
+.nids-count-badge{background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+.nids-toggle-wrap{position:relative;display:inline-block;width:38px;height:21px;flex-shrink:0}
+.nids-toggle-wrap input{opacity:0;width:0;height:0}
+.nids-slider{position:absolute;inset:0;background:#374151;border-radius:21px;cursor:pointer;transition:0.3s}
+.nids-slider:before{content:'';position:absolute;width:15px;height:15px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:0.3s}
+.nids-toggle-wrap input:checked + .nids-slider{background:#3b82f6}
+.nids-toggle-wrap input:checked + .nids-slider:before{transform:translateX(17px)}
+.nids-filter-row{display:flex;gap:6px;padding:8px 14px;border-bottom:1px solid var(--border)}
+.nids-alert-list{max-height:220px;overflow-y:auto;padding:6px 0}
+.nids-empty{padding:24px 14px;text-align:center;font-size:11px;color:var(--text3)}
+.nids-alert-item{padding:8px 14px;border-bottom:1px solid var(--border);cursor:default}
+.nids-alert-item:hover{background:rgba(255,255,255,0.02)}
+.nids-alert-row1{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.nids-sev{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;letter-spacing:0.5px}
+.sev-HIGH{background:rgba(239,68,68,0.15);color:#f87171}
+.sev-MEDIUM{background:rgba(245,158,11,0.15);color:#fbbf24}
+.sev-LOW{background:rgba(59,130,246,0.15);color:#60a5fa}
+.nids-cat{font-size:11px;font-weight:600;color:var(--text1);flex:1}
+.nids-sig{font-size:9px;color:var(--text3)}
+.nids-domain{font-size:10px;color:var(--text2);font-family:monospace}
+.nids-time{font-size:9px;color:var(--text3);text-align:right}
+.nids-url{font-size:9px;color:var(--text3);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;margin-top:2px}
+.nids-stats-row{display:flex;gap:6px;padding:8px 14px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.nids-stat-box{flex:1;text-align:center;padding:8px 4px;border-radius:8px}
+.nids-stat-box.high{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2)}
+.nids-stat-box.medium{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2)}
+.nids-stat-box.low{background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.2)}
+.nids-stat-n{font-size:18px;font-weight:800;color:var(--text1)}
+.nids-stat-box.high .nids-stat-n{color:#f87171}
+.nids-stat-box.medium .nids-stat-n{color:#fbbf24}
+.nids-stat-box.low .nids-stat-n{color:#60a5fa}
+.nids-stat-l{font-size:9px;color:var(--text3);font-weight:600;letter-spacing:0.5px}
+.nids-ips-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:8px 10px;background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);border-radius:8px}
+.nids-ips-label{font-size:11px;font-weight:700;color:#a78bfa}
+.nids-ips-sub{font-size:9px;color:var(--text3);margin-top:2px;line-height:1.4}
+.nids-blocked-wrap{padding:8px 14px;border-top:1px solid var(--border)}
+.nids-blocked-title{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px}
+.nids-blocked-item{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.15);border-radius:6px;margin-bottom:4px}
+.nids-blocked-domain{font-size:11px;color:#f87171;font-family:monospace}
+.nids-unblock-btn{font-size:9px;color:var(--text3);background:none;border:1px solid var(--border);border-radius:4px;padding:2px 6px;cursor:pointer}
+.nids-unblock-btn:hover{color:#fff;border-color:rgba(255,255,255,0.3)}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-wrap">
+    <div>
+      <div class="logo-text">TruthLens</div>
+      <div class="logo-tag"></div>
+    </div>
+  </div>
+  <div class="mode-pill">
+    <div class="mode-dot offline" id="mode-dot"></div>
+    <span id="mode-label" style="color:#f59e0b">Offline</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" data-tab="home">Analisis</div>
+  <div class="tab" data-tab="history">Riwayat</div>
+  <div class="tab" data-tab="nids">NIDS</div>
+  <div class="tab" data-tab="dashboard">Dashboard</div>
+</div>
+
+<!-- TAB HOME -->
+<div class="tab-pane active" id="tab-home">
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-lbl">Total Analisis</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-hoax" style="color:#ef4444">0</div>
+      <div class="stat-lbl">Bermasalah</div>
+    </div>
+  </div>
+
+  <!-- IDS / IPS MODE SWITCH -->
+  <div class="mode-switch-section">
+    <div class="mode-switch-card">
+      <div class="mode-switch-info">
+        <div class="mode-switch-title">
+          Mode Perlindungan
+          <span class="mode-badge ids" id="ips-badge">IDS</span>
+        </div>
+        <div class="mode-switch-desc" id="ips-desc">
+          Hanya memantau &amp; memberi peringatan
+        </div>
+      </div>
+      <div class="toggle-wrap">
+        <span class="toggle-lbl ids-lbl">IDS</span>
+        <label class="tgl">
+          <input type="checkbox" id="ips-toggle">
+          <div class="tgl-track"></div>
+          <div class="tgl-thumb"></div>
+        </label>
+        <span class="toggle-lbl ips-lbl">IPS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key -->
+  <div class="api-section" id="api-section">
+    <div class="api-toggle" id="api-toggle">
+      <div class="api-toggle-left">
+        <span>API Key Anthropic</span>
+        <span id="api-status-text" style="color:#f59e0b;font-size:10px">· Offline</span>
+      </div>
+      <span class="api-toggle-arrow">&#9660;</span>
+    </div>
+    <div class="api-body">
+      <input type="password" class="api-input" id="api-key-input" placeholder="sk-ant-api03-...">
+      <button class="save-btn" id="save-btn">Simpan &amp; Aktifkan AI</button>
+      <div class="saved-msg" id="saved-msg">API Key tersimpan. Mode AI aktif.</div>
+      <div class="offline-tip" id="offline-tip">
+        Tanpa API Key, analisis menggunakan mesin offline dengan akurasi terbatas.
+      </div>
+    </div>
+  </div>
+
+  <!-- Analyze -->
+  <div class="analyze-section">
+    <div class="platform-detect" id="platform-detect">
+      <div class="platform-dot" id="platform-dot"></div>
+      <span id="platform-text">Mendeteksi halaman...</span>
+    </div>
+    <button class="analyze-btn analyze-btn-primary" id="btn-analyze">
+      Analisis Halaman Ini
+    </button>
+    <button class="analyze-btn analyze-btn-secondary" id="btn-toggle">
+      Buka Panel di Halaman
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-box" id="home-loading">
+    <div class="tl-spinner"></div>
+    <div class="loading-title">Menganalisis Konten...</div>
+    <div class="loading-steps">
+      <div class="loading-step" id="lstep-1"><div class="step-dot"></div>Mengekstrak konten halaman</div>
+      <div class="loading-step" id="lstep-2"><div class="step-dot"></div>Menganalisis dengan Claude AI</div>
+      <div class="loading-step" id="lstep-3"><div class="step-dot"></div>Memverifikasi klaim di web</div>
+      <div class="loading-step" id="lstep-4"><div class="step-dot"></div>Menyusun laporan</div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-box" id="home-result"></div>
+
+  <!-- Error -->
+  <div class="error-box" id="home-error">
+    <div class="error-title">Analisis Gagal</div>
+    <div class="error-msg" id="home-error-msg">Terjadi kesalahan. Pastikan halaman memiliki cukup konten teks.</div>
+    <button class="btn-retry" id="btn-retry">Coba Lagi</button>
+  </div>
+
+</div>
+
+<!-- TAB HISTORY -->
+<div class="tab-pane" id="tab-history">
+  <div class="history-wrap">
+    <div class="history-controls">
+      <input type="text" class="search-inp" id="history-search" placeholder="Cari judul atau URL...">
+      <select class="filter-sel" id="history-filter">
+        <option value="">Semua</option>
+        <option value="HOAX">Hoax</option>
+        <option value="CLICKBAIT">Clickbait</option>
+        <option value="MISLEADING">Menyesatkan</option>
+        <option value="CREDIBLE">Kredibel</option>
+        <option value="UNCERTAIN">Tidak Pasti</option>
+      </select>
+    </div>
+    <div class="history-list" id="history-list">
+      <div class="history-empty">Belum ada riwayat analisis</div>
+    </div>
+    <button class="export-btn" id="export-csv">Export CSV</button>
+    <button class="danger-btn" id="clear-history">Hapus Semua Riwayat</button>
+  </div>
+</div>
+
+<!-- TAB NIDS -->
+<div class="tab-pane" id="tab-nids">
+  <div class="nids-wrap">
+    <div class="nids-header">
+      <div class="nids-title-row">
+        <div>
+          <div class="nids-title">Network IDS/IPS Monitor</div>
+          <div class="nids-sub">Monitoring & pencegahan serangan real-time</div>
+        </div>
+        <label class="nids-toggle-wrap">
+          <input type="checkbox" id="nids-toggle">
+          <span class="nids-slider"></span>
+        </label>
+      </div>
+      <div class="nids-status-row">
+        <span class="nids-dot" id="nids-dot"></span>
+        <span class="nids-status-txt" id="nids-status-txt">NIDS Nonaktif</span>
+        <span class="nids-count-badge" id="nids-count-badge" style="display:none"></span>
+      </div>
+
+      <!-- IPS Mode Toggle -->
+      <div class="nids-ips-row" id="nids-ips-row" style="display:none">
+        <div class="nids-ips-info">
+          <div class="nids-ips-label">Mode IPS (Pencegahan Aktif)</div>
+          <div class="nids-ips-sub">HIGH tutup tab + blokir domain · MEDIUM tampilkan peringatan</div>
+        </div>
+        <label class="nids-toggle-wrap">
+          <input type="checkbox" id="nids-ips-toggle">
+          <span class="nids-slider" style="background:#7c3aed"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="nids-filter-row">
+      <select class="filter-sel" id="nids-filter-sev" style="flex:1">
+        <option value="">Semua Severity</option>
+        <option value="HIGH">HIGH</option>
+        <option value="MEDIUM">MEDIUM</option>
+        <option value="LOW">LOW</option>
+      </select>
+      <select class="filter-sel" id="nids-filter-cat" style="flex:1">
+        <option value="">Semua Kategori</option>
+        <option value="SQL Injection">SQL Injection</option>
+        <option value="XSS">XSS</option>
+        <option value="Command Injection">Command Injection</option>
+        <option value="Path Traversal">Path Traversal</option>
+        <option value="Phishing URL">Phishing</option>
+        <option value="Crypto Mining">Crypto Mining</option>
+        <option value="Data Exfiltration">Data Exfiltration</option>
+        <option value="Suspicious Scanner">Scanner</option>
+        <option value="Open Redirect">Open Redirect</option>
+        <option value="Sensitive File">Sensitive File</option>
+      </select>
+    </div>
+
+    <div class="nids-alert-list" id="nids-alert-list">
+      <div class="nids-empty">NIDS belum aktif atau belum ada alert terdeteksi</div>
+    </div>
+
+    <div class="nids-stats-row" id="nids-stats-row" style="display:none">
+      <div class="nids-stat-box high"><div class="nids-stat-n" id="nids-stat-high">0</div><div class="nids-stat-l">HIGH</div></div>
+      <div class="nids-stat-box medium"><div class="nids-stat-n" id="nids-stat-med">0</div><div class="nids-stat-l">MEDIUM</div></div>
+      <div class="nids-stat-box low"><div class="nids-stat-n" id="nids-stat-low">0</div><div class="nids-stat-l">LOW</div></div>
+    </div>
+
+    <!-- Blocked Domains -->
+    <div class="nids-blocked-wrap" id="nids-blocked-wrap" style="display:none">
+      <div class="nids-blocked-title"> Domain Diblokir IPS</div>
+      <div class="nids-blocked-list" id="nids-blocked-list"></div>
+    </div>
+
+    <div style="display:flex;gap:6px;padding:8px 14px 14px">
+      <button class="export-btn" id="nids-export" style="flex:1">Export CSV</button>
+      <button class="danger-btn" id="nids-clear" style="flex:1">Hapus Alert</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB DASHBOARD -->
+<div class="tab-pane" id="tab-dashboard">
+  <div class="dashboard-wrap">
+    <div class="chart-card">
+      <div class="chart-title">Aktivitas 7 Hari Terakhir</div>
+      <div class="bar-chart" id="week-chart"></div>
+    </div>
+    <div style="font-weight:600;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px">Breakdown Verdict</div>
+    <div class="verdict-grid" id="verdict-grid"></div>
+    <div class="chart-card">
+      <div class="chart-title">Ringkasan Total</div>
+      <div id="summary-stats"></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">  </div>
+<script src="popup.js"></script>
+</body>
+</html>
